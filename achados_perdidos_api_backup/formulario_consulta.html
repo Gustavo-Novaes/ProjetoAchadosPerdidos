@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar Perfil</title>
+</head>
+<body>
+
+    <h2>Consultar Perfil do Usuário</h2>
+
+    <form id="formConsulta">
+
+        <label>ID do usuário:</label><br>
+        <input type="number" id="id_usuario" required min="1"><br><br>
+
+        <button type="submit">Consultar Perfil</button>
+
+    </form>
+
+    <h3 id="resultado"></h3>
+
+    <div id="dadosUsuario"></div>
+
+    <script>
+        document.getElementById("formConsulta")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const dados = {
+                id_usuario: document.getElementById("id_usuario").value
+            };
+
+            try {
+
+                const resposta = await fetch("consultar_usuario.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await resposta.json();
+
+                document.getElementById("resultado").textContent =
+                    resultado.mensagem;
+
+                const areaUsuario =
+                    document.getElementById("dadosUsuario");
+
+                areaUsuario.innerHTML = "";
+
+                if (resultado.sucesso) {
+
+                    const usuario = resultado.usuario;
+
+                    areaUsuario.textContent =
+                        "ID: " + usuario.id_usuario +
+                        " | Nome: " + usuario.nome +
+                        " | Login: " + usuario.login +
+                        " | E-mail: " + usuario.email +
+                        " | Telefone: " + (usuario.telefone || "Não informado");
+
+                }
+
+            } catch (erro) {
+
+                document.getElementById("resultado").textContent =
+                    "Erro ao consultar usuário.";
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>

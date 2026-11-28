@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Perfil</title>
+</head>
+<body>
+
+    <h2>Editar Perfil do Usuário</h2>
+
+    <form id="formEdicao">
+
+        <label>ID do usuário:</label><br>
+        <input type="number" id="id_usuario" required min="1"><br><br>
+
+        <label>
+            <input type="checkbox" id="alterarTelefone">
+            Alterar telefone
+        </label><br>
+
+        <input type="text" id="telefone"
+               placeholder="Novo telefone"
+               disabled><br><br>
+
+        <label>Nova senha:</label><br>
+        <input type="password" id="nova_senha"><br><br>
+
+        <label>Confirmar nova senha:</label><br>
+        <input type="password" id="confirmar_senha"><br><br>
+
+        <button type="submit">Salvar alterações</button>
+
+    </form>
+
+    <h3 id="resultado"></h3>
+
+    <script>
+
+        const alterarTelefone =
+            document.getElementById("alterarTelefone");
+
+        const campoTelefone =
+            document.getElementById("telefone");
+
+        alterarTelefone.addEventListener("change", function() {
+            campoTelefone.disabled = !this.checked;
+        });
+
+        document.getElementById("formEdicao")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const dados = {
+                id_usuario: document.getElementById("id_usuario").value,
+                nova_senha: document.getElementById("nova_senha").value,
+                confirmar_senha: document.getElementById("confirmar_senha").value
+            };
+
+            if (alterarTelefone.checked) {
+                dados.telefone = campoTelefone.value;
+            }
+
+            try {
+
+                const resposta = await fetch("editar_usuario.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const resultado = await resposta.json();
+
+                document.getElementById("resultado").textContent =
+                    resultado.mensagem;
+
+            } catch (erro) {
+
+                document.getElementById("resultado").textContent =
+                    "Erro ao atualizar perfil.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
